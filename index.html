@@ -1,1 +1,76 @@
-<h1>Hello Radha</h1>
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radha AI</title>
+<style>
+body{font-family:Arial;background:#fff0f7;margin:0}
+header{background:#db2777;color:white;padding:20px;text-align:center;font-size:25px}
+#chat{height:65vh;overflow:auto;padding:15px}
+.message{background:white;padding:12px;margin:10px 0;border-radius:12px}
+.user{background:#fbcfe8;text-align:right}
+.controls{display:flex;gap:5px;padding:10px}
+input{flex:1;min-width:0;padding:12px}
+button{background:#db2777;color:white;border:0;border-radius:8px;padding:12px}
+</style>
+</head>
+<body>
+<header>🌸 Radha AI</header>
+<div id="chat">
+<div class="message">नमस्ते! मैं राधा हूँ।</div>
+</div>
+<div class="controls">
+<input id="msg" placeholder="हिंदी में लिखें">
+<button onclick="send()">भेजो</button>
+<button onclick="listen()">🎤</button>
+</div>
+<script>
+const chat=document.getElementById("chat");
+const input=document.getElementById("msg");
+function add(t,u=false){
+const d=document.createElement("div");
+d.className="message"+(u?" user":"");
+d.textContent=t;
+chat.appendChild(d);
+chat.scrollTop=chat.scrollHeight;
+}
+function speak(t){
+if(!window.speechSynthesis)return;
+speechSynthesis.cancel();
+const s=new SpeechSynthesisUtterance(t);
+s.lang="hi-IN";
+speechSynthesis.speak(s);
+}
+function send(){
+const t=input.value.trim();
+if(!t)return;
+add(t,true);
+input.value="";
+let r="मैं राधा हूँ। अभी मैं कुछ आसान सवालों के जवाब दे सकती हूँ।";
+if(t.includes("नाम"))r="मेरा नाम राधा एआई है।";
+else if(t.includes("कैसी हो"))r="मैं ठीक हूँ। आप कैसे हो?";
+else if(t.includes("नमस्ते")||t.toLowerCase().includes("hello"))r="नमस्ते! बताइए क्या मदद करूँ?";
+add(r);
+speak(r);
+}
+function listen(){
+const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!R){add("इस ब्राउज़र में माइक उपलब्ध नहीं है।");return;}
+const rec=new R();
+rec.lang="hi-IN";
+rec.onresult=e=>{
+input.value=e.results[0][0].transcript;
+send();
+};
+rec.onerror=()=>add("माइक में समस्या आई।");
+rec.start();
+}
+input.addEventListener("keydown",e=>{
+if(e.key==="Enter")send();
+});
+</script>
+</body>
+</html>
+
